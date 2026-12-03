@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="640" fill="url(#bgGrad)" rx="16"/>
+
+  <!-- Header -->
+  <text x="550" y="44" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">LeadPilot AI — System Architecture &amp; Data Flow</text>
+  <text x="550" y="68" text-anchor="middle" fill="#94a3b8" font-size="13">Codenixia AI / LLM / Automation Assessment • Flask + Gemini API + SQLite</text>
+
+  <!-- Client Layer -->
+  <rect x="40" y="100" width="230" height="490" rx="14" fill="rgba(255,255,255,0.05)" stroke="#334155" stroke-width="1.5"/>
+  <text x="155" y="128" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700" letter-spacing="1">CLIENT LAYER (BROWSER)</text>
+
+  <rect x="60" y="150" width="190" height="105" rx="10" fill="#1e293b" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="155" y="178" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Landing Page &amp; Form</text>
+  <text x="155" y="200" text-anchor="middle" fill="#cbd5e1" font-size="11.5">HTML5 / CSS3 / JS Validation</text>
+  <text x="155" y="220" text-anchor="middle" fill="#94a3b8" font-size="11">POST /api/leads</text>
+  <text x="155" y="238" text-anchor="middle" fill="#34d399" font-size="11">Live AI Score &amp; Reply Card</text>
+
+  <rect x="60" y="280" width="190" height="105" rx="10" fill="#1e293b" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="155" y="308" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">AI Chatbot Widget</text>
+  <text x="155" y="330" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Multi-turn Conversation UI</text>
+  <text x="155" y="350" text-anchor="middle" fill="#94a3b8" font-size="11">POST /api/chat</text>
+  <text x="155" y="368" text-anchor="middle" fill="#38bdf8" font-size="11">Business &amp; Course Q&amp;A</text>
+
+  <rect x="60" y="415" width="190" height="145" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="155" y="443" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Admin Dashboard</text>
+  <text x="155" y="465" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Session Auth (/admin/login)</text>
+  <text x="155" y="485" text-anchor="middle" fill="#94a3b8" font-size="11">• Chart.js Analytics &amp; KPIs</text>
+  <text x="155" y="503" text-anchor="middle" fill="#94a3b8" font-size="11">• Search &amp; 5-Stage Kanban</text>
+  <text x="155" y="521" text-anchor="middle" fill="#94a3b8" font-size="11">• Automation Activity Logs</text>
+  <text x="155" y="539" text-anchor="middle" fill="#34d399" font-size="11">• CSV Export (/admin/export.csv)</text>
+
+  <!-- Flask Application Layer -->
+  <rect x="330" y="100" width="420" height="490" rx="14" fill="rgba(255,255,255,0.05)" stroke="#334155" stroke-width="1.5"/>
+  <text x="540" y="128" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700" letter-spacing="1">FLASK BACKEND &amp; ORCHESTRATION (app.py)</text>
+
+  <rect x="355" y="150" width="370" height="90" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="540" y="176" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Validation &amp; Auth Middleware</text>
+  <text x="540" y="198" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Regex/Bounds Sanitization • @login_required • PBKDF2</text>
+  <text x="540" y="218" text-anchor="middle" fill="#94a3b8" font-size="11">Formula-safe CSV sanitization &amp; HttpOnly session cookies</text>
+
+  <rect x="355" y="265" width="370" height="135" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="540" y="292" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Automation Workflow Engine</text>
+  <text x="540" y="313" text-anchor="middle" fill="#94a3b8" font-size="11">(services/automation_service.py)</text>
+  <text x="540" y="336" text-anchor="middle" fill="#cbd5e1" font-size="11.5">1. Capture &amp; Validate Lead Input</text>
+  <text x="540" y="355" text-anchor="middle" fill="#cbd5e1" font-size="11.5">2. Trigger AI Scoring (0-100, HOT/WARM/COLD)</text>
+  <text x="540" y="374" text-anchor="middle" fill="#cbd5e1" font-size="11.5">3. Craft Auto-Reply + Optional SMTP Alert + Log Event</text>
+
+  <rect x="355" y="425" width="370" height="135" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="540" y="452" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">AI Service Layer</text>
+  <text x="540" y="473" text-anchor="middle" fill="#94a3b8" font-size="11">(services/ai_service.py)</text>
+  <text x="540" y="497" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Structured JSON Lead Qualification Prompt</text>
+  <text x="540" y="517" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Multi-Turn Chatbot Prompting</text>
+  <text x="540" y="537" text-anchor="middle" fill="#fbbf24" font-size="11">Resilient Local Heuristic Fallback (if offline/no key)</text>
+
+  <!-- External & Storage Layer -->
+  <rect x="810" y="100" width="250" height="490" rx="14" fill="rgba(255,255,255,0.05)" stroke="#334155" stroke-width="1.5"/>
+  <text x="935" y="128" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700" letter-spacing="1">AI, STORAGE &amp; DELIVERY</text>
+
+  <rect x="830" y="150" width="210" height="115" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="935" y="180" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Google Gemini API</text>
+  <text x="935" y="202" text-anchor="middle" fill="#cbd5e1" font-size="11.5">gemini-3.5-flash-lite (v1beta)</text>
+  <text x="935" y="222" text-anchor="middle" fill="#94a3b8" font-size="11">Scoring • Reasoning • Replies</text>
+  <text x="935" y="242" text-anchor="middle" fill="#94a3b8" font-size="11">Conversational Chat</text>
+
+  <rect x="830" y="295" width="210" height="150" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="935" y="324" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">SQLite Database</text>
+  <text x="935" y="346" text-anchor="middle" fill="#94a3b8" font-size="11">(instance/leadpilot.db)</text>
+  <text x="935" y="370" text-anchor="middle" fill="#cbd5e1" font-size="11.5">• leads (score, tier, stage)</text>
+  <text x="935" y="390" text-anchor="middle" fill="#cbd5e1" font-size="11.5">• automation_logs (audit)</text>
+  <text x="935" y="410" text-anchor="middle" fill="#cbd5e1" font-size="11.5">• admin_users (hashed auth)</text>
+  <text x="935" y="430" text-anchor="middle" fill="#34d399" font-size="11">Parameterized SQL Queries</text>
+
+  <rect x="830" y="475" width="210" height="85" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="935" y="503" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">SMTP &amp; Cloud Host</text>
+  <text x="935" y="524" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Optional SMTP Email Dispatch</text>
+  <text x="935" y="542" text-anchor="middle" fill="#94a3b8" font-size="11">Render / Gunicorn / Docker</text>
+
+  <!-- Arrows -->
+  <line x1="250" y1="198" x2="350" y2="198" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="250" y1="332" x2="350" y2="332" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="250" y1="487" x2="350" y2="487" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <line x1="540" y1="240" x2="540" y2="261" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="540" y1="400" x2="540" y2="421" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <line x1="725" y1="490" x2="826" y2="210" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="725" y1="335" x2="826" y2="355" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="725" y1="370" x2="826" y2="515" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+</svg>

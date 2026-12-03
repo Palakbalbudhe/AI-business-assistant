@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login — LeadPilot AI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+  <div class="login-card">
+    <a href="/" class="brand login-brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </span>
+      <span class="brand-text">LeadPilot <strong>AI</strong></span>
+    </a>
+
+    <h1>Admin Portal Sign In</h1>
+    <p class="login-sub">Access lead analytics, AI scoring, CRM pipeline, and automation logs.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="login-alert {{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('admin_login', next=request.args.get('next', '')) }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="admin" required autofocus autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter admin password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Dashboard</button>
+    </form>
+
+    <div class="demo-credentials">
+      <strong>Demo Default Credentials</strong>
+      <span>Username: <code>admin</code> &bull; Password: <code>LeadPilot2026!</code></span>
+      <small>Override via <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> in <code>.env</code>.</small>
+    </div>
+
+    <div class="login-footer">
+      <a href="/">&larr; Back to Public Landing Page</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

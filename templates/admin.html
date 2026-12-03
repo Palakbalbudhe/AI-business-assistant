@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — LeadPilot AI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block body_class %}admin-body{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-top">
+      <a href="/" class="brand sidebar-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </span>
+        <span class="brand-text">LeadPilot <strong>AI</strong></span>
+      </a>
+      <button type="button" class="sidebar-close" id="sidebarCloseBtn" aria-label="Close sidebar">&times;</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Dashboard Sections">
+      <button type="button" class="nav-tab active" data-tab="overview">
+        <span>Overview &amp; Analytics</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="leads">
+        <span>Lead Management</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="pipeline">
+        <span>Sales Pipeline</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="logs">
+        <span>Automation Logs</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="engine-status">
+        <span class="status-dot"></span>
+        <span>{{ "Gemini API Connected" if gemini_configured else "Smart Fallback Active" }}</span>
+      </div>
+      <a href="/" class="sidebar-link">View Public Site</a>
+      <form method="POST" action="{{ url_for('admin_logout') }}">
+        <button type="submit" class="sidebar-logout">Sign Out ({{ admin_user }})</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <button type="button" class="topbar-menu-btn" id="sidebarOpenBtn" aria-label="Open navigation">
+          &#9776;
+        </button>
+        <div>
+          <h1 id="viewTitle">Overview &amp; Analytics</h1>
+          <p class="topbar-sub">Real-time AI lead intelligence, pipeline status, and automation telemetry</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="refreshAllBtn">Refresh Data</button>
+        <a href="/admin/export.csv" id="exportCsvBtn" class="btn btn-primary btn-sm">Export CSV</a>
+      </div>
+    </header>
+
+    <!-- TAB 1: Overview & Analytics -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Leads</span>
+          <strong class="kpi-value" id="kpiTotalLeads">--</strong>
+          <span class="kpi-sub">All captured inquiries</span>
+        </div>
+        <div class="kpi-card kpi-hot">
+          <span class="kpi-label">HOT Leads</span>
+          <strong class="kpi-value" id="kpiHotLeads">--</strong>
+          <span class="kpi-sub">Score 75–100 priority</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Avg AI Score</span>
+          <strong class="kpi-value" id="kpiAvgScore">--</strong>
+          <span class="kpi-sub">Across all leads</span>
+        </div>
+        <div class="kpi-card kpi-success">
+          <span class="kpi-label">Conversion Rate</span>
+          <strong class="kpi-value" id="kpiConversionRate">--</strong>
+          <span class="kpi-sub" id="kpiConvertedCount">0 converted</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Automation Runs</span>
+          <strong class="kpi-value" id="kpiAutomationRuns">--</strong>
+          <span class="kpi-sub">Logged AI &amp; CRM events</span>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>Lead Temperature Split</h3>
+            <span class="panel-hint">HOT / WARM / COLD</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="tempChart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>Pipeline Stage Distribution</h3>
+            <span class="panel-hint">5-stage funnel</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="pipelineChart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-card chart-wide">
+          <div class="panel-header">
+            <h3>7-Day Lead Capture Velocity</h3>
+            <span class="panel-hint">Daily inbound volume</span>
+          </div>
+          <div class="chart-wrap chart-wrap-wide">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Lead Management & Search -->
+    <section class="tab-panel" id="tab-leads">
+      <div class="panel-card">
+        <div class="filters-bar">
+          <div class="search-box">
+            <input type="search" id="leadSearchInput" placeholder="Search by name, email, company, goal, or message...">
+          </div>
+          <select id="filterTempSelect" aria-label="Filter by temperature">
+            <option value="">All Temperatures</option>
+            {% for temp in temperatures %}
+              <option value="{{ temp }}">{{ temp }}</option>
+            {% endfor %}
+          </select>
+          <select id="filterStageSelect" aria-label="Filter by pipeline stage">
+            <option value="">All Pipeline Stages</option>
+            {% for stage in pipeline_stages %}
+              <option value="{{ stage }}">{{ stage }}</option>
+            {% endfor %}
+          </select>
+          <select id="sortLeadsSelect" aria-label="Sort leads">
+            <option value="newest">Newest First</option>
+            <option value="score_desc">Highest AI Score</option>
+            <option value="score_asc">Lowest AI Score</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="clearFiltersBtn">Reset</button>
+        </div>
+
+        <div class="table-meta">
+          <span id="leadsCountLabel">Loading leads...</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Lead / Company</th>
+                <th>AI Score</th>
+                <th>Tier</th>
+                <th>Pipeline Stage</th>
+                <th>Interest &amp; Budget</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody">
+              <tr><td colspan="7" class="empty-cell">Loading leads...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Pipeline Kanban Board -->
+    <section class="tab-panel" id="tab-pipeline">
+      <div class="pipeline-hint-bar">
+        <span>Drag &amp; drop cards across stages or use the stage selector on any card. Every move is recorded in Automation Logs.</span>
+      </div>
+      <div class="kanban-board" id="kanbanBoard">
+        {% for stage in pipeline_stages %}
+        <div class="kanban-col" data-stage="{{ stage }}">
+          <div class="kanban-col-header">
+            <h3>{{ stage }}</h3>
+            <span class="col-count" data-count-for="{{ stage }}">0</span>
+          </div>
+          <div class="kanban-cards" data-dropzone="{{ stage }}"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- TAB 4: Automation Activity Logs -->
+    <section class="tab-panel" id="tab-logs">
+      <div class="panel-card">
+        <div class="filters-bar logs-bar">
+          <h3 class="logs-title">Automation Activity Stream</h3>
+          <select id="logTypeFilter" aria-label="Filter logs by event type">
+            <option value="">All Event Types</option>
+            <option value="LEAD_CAPTURED">LEAD_CAPTURED</option>
+            <option value="AI_QUALIFICATION">AI_QUALIFICATION</option>
+            <option value="AUTO_RESPONSE_SENT">AUTO_RESPONSE_SENT</option>
+            <option value="PIPELINE_UPDATED">PIPELINE_UPDATED</option>
+            <option value="CHATBOT_INTERACTION">CHATBOT_INTERACTION</option>
+            <option value="CSV_EXPORTED">CSV_EXPORTED</option>
+            <option value="ADMIN_LOGIN">ADMIN_LOGIN</option>
+            <option value="LEAD_DELETED">LEAD_DELETED</option>
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp (UTC)</th>
+                <th>Event</th>
+                <th>Status</th>
+                <th>Lead</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr><td colspan="5" class="empty-cell">Loading automation logs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Lead Detail Modal -->
+<div class="modal-backdrop hidden" id="leadModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalLeadTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <span class="modal-eyebrow" id="modalLeadMeta">Lead #--</span>
+        <h2 id="modalLeadTitle">Lead Details</h2>
+      </div>
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-info-grid">
+        <div><span>Email</span><strong id="mEmail">--</strong></div>
+        <div><span>Company</span><strong id="mCompany">--</strong></div>
+        <div><span>Phone</span><strong id="mPhone">--</strong></div>
+        <div><span>Role</span><strong id="mRole">--</strong></div>
+        <div><span>Company Size</span><strong id="mSize">--</strong></div>
+        <div><span>Budget</span><strong id="mBudget">--</strong></div>
+        <div><span>Timeline</span><strong id="mTimeline">--</strong></div>
+        <div><span>Source</span><strong id="mSource">--</strong></div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Prospect Message</h4>
+        <p id="mMessage" class="modal-box-text"></p>
+      </div>
+
+      <div class="modal-section ai-box">
+        <div class="ai-box-top">
+          <h4>AI Qualification Analysis</h4>
+          <span class="badge" id="mScoreBadge">--</span>
+        </div>
+        <p><strong>Reasoning:</strong> <span id="mReasoning"></span></p>
+        <p><strong>Next Action:</strong> <span id="mNextAction"></span></p>
+        <p class="engine-note">Engine: <span id="mEngine"></span></p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Automated Personalized Response</h4>
+        <div class="auto-reply-box">
+          <div class="auto-reply-sub">Subject: <strong id="mReplySubject"></strong></div>
+          <pre id="mReplyBody"></pre>
+        </div>
+      </div>
+
+      <div class="modal-controls-grid">
+        <div class="field">
+          <label for="mStageSelect">Pipeline Stage</label>
+          <select id="mStageSelect">
+            {% for stage in pipeline_stages %}
+              <option value="{{ stage }}">{{ stage }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="mNotesInput">Internal Admin Notes</label>
+          <textarea id="mNotesInput" rows="3" placeholder="Add call notes, follow-up dates, or CRM links..."></textarea>
+        </div>
+      </div>
+
+      <div id="modalFeedback" class="modal-feedback hidden"></div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="modal-footer-left">
+        <button type="button" class="btn btn-danger btn-sm" id="mDeleteBtn">Delete Lead</button>
+        <button type="button" class="btn btn-outline btn-sm" id="mRequalifyBtn">Re-run AI Qualification</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="mSaveBtn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastBanner" class="toast-banner hidden" role="status"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.LEADPILOT_STAGES = {{ pipeline_stages | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
